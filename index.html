@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPEC32 — Every Car Ever</title>
+    <meta name="description" content="SPEC32 is redefining how the world experiences cars. Coming 2026.">
+    <meta property="og:title" content="SPEC32 — Every Car Ever">
+    <meta property="og:description" content="Something new is coming to automotive. Join the waitlist.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #07090E;
+            --bg-secondary: #0C0F17;
+            --bg-card: #111520;
+            --text-primary: #F0F2F5;
+            --text-secondary: #8892A5;
+            --text-muted: #4B5468;
+            --accent: #00B4FF;
+            --accent-dim: #0066CC;
+            --accent-glow: rgba(0, 180, 255, 0.15);
+            --accent-glow-strong: rgba(0, 180, 255, 0.3);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-accent: rgba(0, 180, 255, 0.2);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top glow */
+        .glow-top {
+            position: fixed;
+            top: -300px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(7, 9, 14, 0.8);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; box-shadow: 0 0 0 0 var(--accent-glow); }
+            50% { opacity: 1; box-shadow: 0 0 12px 4px var(--accent-glow); }
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+        }
+
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 0.2s;
+        }
+
+        .hero-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(48px, 10vw, 120px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 16px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 0.4s;
+        }
+
+        .hero-title span {
+            color: var(--accent);
+        }
+
+        .hero-tagline {
+            font-size: clamp(16px, 2.5vw, 22px);
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 0.6s;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* CTA */
+        .cta-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 0.8s;
+        }
+
+        .email-form {
+            display: flex;
+            gap: 0;
+            max-width: 440px;
+            width: 100%;
+        }
+
+        .email-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .email-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .email-input:focus {
+            border-color: var(--accent-dim);
+        }
+
+        .email-submit {
+            padding: 14px 28px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .email-submit:hover {
+            background: #33C4FF;
+            box-shadow: 0 0 30px var(--accent-glow-strong);
+        }
+
+        .cta-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* Divider line with glow */
+        .section-divider {
+            width: 1px;
+            height: 120px;
+            background: linear-gradient(to bottom, var(--accent-dim), transparent);
+            margin: 0 auto;
+            opacity: 0.5;
+        }
+
+        /* Teaser section */
+        .teaser {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 120px;
+            text-align: center;
+        }
+
+        .teaser-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 80px;
+        }
+
+        .teaser-stat {
+            background: var(--bg-secondary);
+            padding: 36px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .teaser-stat:hover {
+            background: var(--bg-card);
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Pillars */
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 80px;
+        }
+
+        .pillar {
+            background: var(--bg-secondary);
+            padding: 40px 32px;
+            text-align: left;
+            transition: background 0.3s;
+        }
+
+        .pillar:hover {
+            background: var(--bg-card);
+        }
+
+        .pillar-letter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+
+        .pillar-word {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .pillar-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Bottom CTA */
+        .bottom-section {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 80px 24px 60px;
+            border-top: 1px solid var(--border);
+        }
+
+        .bottom-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 24px;
+        }
+
+        .bottom-link {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .bottom-link:hover {
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 24px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--accent);
+        }
+
+        /* Success state for email */
+        .email-success {
+            display: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent);
+            letter-spacing: 1px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 16px 20px;
+            }
+
+            .logo {
+                font-size: 16px;
+            }
+
+            .nav-status {
+                font-size: 9px;
+                letter-spacing: 2px;
+            }
+
+            .hero {
+                padding: 100px 20px 60px;
+            }
+
+            .teaser-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pillars {
+                grid-template-columns: 1fr;
+            }
+
+            .email-form {
+                flex-direction: column;
+            }
+
+            .email-input {
+                border-right: 1px solid var(--border);
+                border-radius: 8px 8px 0 0;
+                border-bottom: none;
+            }
+
+            .email-submit {
+                border-radius: 0 0 8px 8px;
+            }
+
+            .bottom-links {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .teaser-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .pillar {
+                padding: 28px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-top"></div>
+
+    <nav>
+        <div class="logo">SPEC<span>32</span></div>
+        <div class="nav-status">
+            <div class="status-dot"></div>
+            Building
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-label">Launching 2026</div>
+        <h1 class="hero-title">SPEC<span>32</span></h1>
+        <p class="hero-tagline">Every car ever.</p>
+
+        <div class="cta-group">
+            <form class="email-form" id="waitlist-form">
+                <input type="email" class="email-input" placeholder="your@email.com" required>
+                <button type="submit" class="email-submit">Join</button>
+            </form>
+            <p class="cta-note">Early access for the first 500.</p>
+            <p class="email-success" id="success-msg">You're on the list. We'll be in touch.</p>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <section class="teaser">
+        <div class="teaser-grid">
+            <div class="teaser-stat">
+                <div class="stat-value">18+</div>
+                <div class="stat-label">Data Sources</div>
+            </div>
+            <div class="teaser-stat">
+                <div class="stat-value">100K+</div>
+                <div class="stat-label">Vehicles</div>
+            </div>
+            <div class="teaser-stat">
+                <div class="stat-value">JDM</div>
+                <div class="stat-label">to Hypercar</div>
+            </div>
+            <div class="teaser-stat">
+                <div class="stat-value">$0</div>
+                <div class="stat-label">To Browse</div>
+            </div>
+        </div>
+
+        <div class="pillars">
+            <div class="pillar">
+                <div class="pillar-letter">S</div>
+                <div class="pillar-word">Search</div>
+                <div class="pillar-desc">Find any car ever manufactured, conceptualized, or imported. From kei trucks to concept cars.</div>
+            </div>
+            <div class="pillar">
+                <div class="pillar-letter">P</div>
+                <div class="pillar-word">Price</div>
+                <div class="pillar-desc">Real-time market intelligence. Know what any car is worth, where it's trending, and when to buy.</div>
+            </div>
+            <div class="pillar">
+                <div class="pillar-letter">E</div>
+                <div class="pillar-word">Encyclopedia</div>
+                <div class="pillar-desc">Deep specs, performance data, and engineering details — verified by the community that knows best.</div>
+            </div>
+            <div class="pillar">
+                <div class="pillar-letter">C</div>
+                <div class="pillar-word">Community</div>
+                <div class="pillar-desc">Built by enthusiasts, for enthusiasts. Every owner makes the platform smarter.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bottom-section">
+        <p class="bottom-text">Gainesville, FL — Built at the University of Florida</p>
+        <div class="bottom-links">
+            <a href="https://linkedin.com/company/spec32" class="bottom-link" target="_blank">LinkedIn</a>
+            <a href="https://github.com/spec32" class="bottom-link" target="_blank">GitHub</a>
+            <a href="mailto:hello@spec32.com" class="bottom-link">Contact</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 SPEC32. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById('waitlist-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = this;
+            const successMsg = document.getElementById('success-msg');
+            form.style.display = 'none';
+            successMsg.style.display = 'block';
+            document.querySelector('.cta-note').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
