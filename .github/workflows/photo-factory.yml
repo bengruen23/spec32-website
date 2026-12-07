@@ -1,0 +1,26 @@
+name: SPEC32 photo factory
+on:
+  push:
+    paths:
+      - 'scripts/ingest_photos.py'
+      - '.github/workflows/photo-factory.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'rembg[cpu]==2.0.66' 'Pillow==11.3.0' 'requests==2.32.5'
+      - run: python scripts/ingest_photos.py
+      - run: |
+          git config user.name "SPEC32 photo factory"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/*.webp photo-credits.json
+          git diff --cached --quiet || git commit -m "Publish licensed Porsche photographic cutouts"
+          git push
